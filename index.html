@@ -442,7 +442,7 @@
       #printContainer img { width: 100%; height: auto; page-break-after: always; display: block; }
       #printContainer img:last-child { page-break-after: auto; }
     }
-    /* v2.16.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
+    /* v2.17.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
     .canvas-tool-btn {
       display: inline-flex;
       align-items: center;
@@ -629,6 +629,23 @@
       display: none !important;
     }
 
+    /* v2.17.0 Live Brush Cursor Ring & Resize Handles */
+    #canvasBrushCursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      display: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 0 4px rgba(0, 0, 0, 0.35);
+    }
+    #canvasBrushCursor.pen-mode {
+      border: 1.5px solid #2A3522;
+    }
+    #canvasBrushCursor.eraser-mode {
+      border: 1.5px dashed #4E5E40;
+      background: rgba(255, 255, 255, 0.45);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -645,7 +662,7 @@
           </svg>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-[15px] font-semibold text-[#182416] tracking-tight truncate">毛豆TimeSheet</h1>
-          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.16.0</span>
+          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.17.0</span>
         </div>
       </div>
 
@@ -1385,7 +1402,23 @@
             <div id="eraserToolControls" class="hidden items-center gap-1.5 bg-[#EFF2D8] border border-[#81B0B2] rounded-lg px-2 py-0.5">
               <span class="text-[10px] text-[#4E5E40]">橡皮粗细</span>
               <input id="eraserWidthSlider" type="range" min="6" max="42" step="2" value="16" class="w-16 accent-[#00738C]" />
-              <span class="text-[10px] text-[#9f1239] hidden xl:inline">涂抹擦除自动填充，双击格子可直接改写</span>
+              <span class="text-[10px] text-[#4E5E40] hidden xl:inline">涂抹擦除自动填充，双击格子可直接改写</span>
+            </div>
+
+            <!-- Context sub-controls for Text Note tool (Font Size + Color!) -->
+            <div id="textToolControls" class="hidden items-center gap-1.5 bg-[#F5FAE8] border border-[#C5D3B8] rounded-lg px-2 py-0.5">
+              <span class="text-[10px] text-[#4E5E40] font-medium">字号</span>
+              <select id="textToolSizeSelect" class="bg-white border border-[#C5D3B8] rounded px-1 py-0.5 text-[10px] text-[#2A3522] outline-none cursor-pointer" title="快速选择文字批注字号">
+                <option value="12">12px (极小)</option>
+                <option value="14">14px (小)</option>
+                <option value="16" selected>16px (标准)</option>
+                <option value="20">20px (中)</option>
+                <option value="24">24px (大)</option>
+                <option value="32">32px (特大)</option>
+                <option value="42">42px (标题)</option>
+              </select>
+              <input id="textToolSizeInput" type="number" min="10" max="96" value="16" class="w-11 bg-white border border-[#C5D3B8] rounded px-1 py-0.5 text-center mono text-[10px] text-[#2A3522] outline-none" title="自定义字号 (10-96px)" />
+              <input id="textToolColorPicker" type="color" value="#dc2626" class="w-5 h-5 rounded bg-transparent border-0 p-0 cursor-pointer" title="文字批注颜色" />
             </div>
 
             <button id="btnUndoDraw" class="px-1.5 py-0.5 rounded bg-white hover:bg-[#f2f2f7] border border-[#81B0B2] text-[#48484a] cursor-pointer" title="撤销上一步操作 (Ctrl+Z)">↩ 撤销</button>
@@ -1463,7 +1496,7 @@
             <span class="font-semibold text-[#4E5E40]">T 文字批注 #<span id="inspNoteIndex">1</span>：</span>
             <input id="inspNoteText" type="text" placeholder="批注内容..." class="w-44 sm:w-56 bg-white border border-[#a7dfc0] rounded px-2 py-0.5 text-xs text-[#2A3522] outline-none focus:border-[#1d6f42]" />
             <label class="inline-flex items-center gap-1 text-[#48484a]">字号
-              <input id="inspNoteSize" type="number" min="10" max="60" value="16" class="w-12 bg-white border border-[#a7dfc0] rounded px-1 py-0.5 text-center mono text-[#2A3522] outline-none" />px
+              <input id="inspNoteSize" type="number" min="10" max="96" value="16" class="w-12 bg-white border border-[#a7dfc0] rounded px-1 py-0.5 text-center mono text-[#2A3522] outline-none" />px
             </label>
             <label class="inline-flex items-center gap-1 text-[#48484a]">颜色
               <input id="inspNoteColor" type="color" value="#dc2626" class="w-5 h-5 rounded border-0 p-0 bg-transparent cursor-pointer" />
@@ -1497,7 +1530,7 @@
         <!-- Floating inline text-note editor (supports size & color on creation!) -->
         <div id="inlineTextBox" class="hidden absolute z-30 bg-white border border-[#1d6f42] rounded-xl p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.14)] flex items-center gap-1.5">
           <input id="inlineTextInput" type="text" placeholder="输入批注内容，回车确认..." class="w-44 bg-white border border-[#81B0B2] rounded px-2 py-1 text-xs text-[#2A3522] outline-none focus:border-[#1d6f42]" />
-          <input id="inlineTextSize" type="number" min="10" max="60" value="16" title="字体大小 (px)" class="w-12 bg-[#f8f8fa] border border-[#81B0B2] rounded px-1 py-1 text-center mono text-[11px] text-[#2A3522] outline-none" />
+          <input id="inlineTextSize" type="number" min="10" max="96" value="16" title="字体大小 (px)" class="w-12 bg-[#f8f8fa] border border-[#81B0B2] rounded px-1 py-1 text-center mono text-[11px] text-[#2A3522] outline-none" />
           <input id="inlineTextColor" type="color" value="#dc2626" title="文字颜色" class="w-5 h-5 rounded border-0 p-0 bg-transparent cursor-pointer" />
           <button id="btnConfirmInlineText" class="px-2 py-1 rounded bg-[#7E9263] hover:bg-[#697C50] text-white text-[11px] font-medium cursor-pointer">确定</button>
           <button id="btnCancelInlineText" class="px-1.5 py-1 rounded bg-[#f2f2f7] hover:bg-[#e5e5ea] text-[#48484a] text-[11px] cursor-pointer">×</button>
@@ -1709,7 +1742,7 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.16.0</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.17.0</span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f2f2f7] border border-[#D7E0CB] text-[#48484a] text-[10px] font-medium">✨ Made with AI</span>
                 <button id="btnShareAppUrl" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EFF2D8] hover:bg-[#D6EAD4] border border-[#C4D1B1] text-[#4E5E40] text-[10px] font-medium cursor-pointer transition" title="复制当前网站链接分享给朋友">🔗 分享网址</button>
               </div>
@@ -1810,7 +1843,7 @@
         <div class="flex items-center gap-2.5">
           <i data-lucide="book-open" class="w-4 h-4 text-[#4E5E40]"></i>
           <h2 class="text-sm font-bold text-[#2A3522]">毛豆TimeSheet 使用说明书</h2>
-          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.16.0</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.17.0</span>
         </div>
         <button id="btnCloseModal" class="p-1 rounded-lg hover:bg-white/70 text-[#4E5E40] cursor-pointer" title="关闭说明书">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1927,7 +1960,7 @@
       const STORAGE_KEY_WORKSPACE = 'animesheet_autosave_workspace_v1';
       const STORAGE_KEY_TABS = 'animesheet_autosave_tabs_v2';
       const STORAGE_KEY_AUTHOR = 'maodousheet_author_profile_v1';
-      const APP_VERSION = 'v2.16.0';
+      const APP_VERSION = 'v2.17.0';
       const DEFAULT_AUTHOR_PROFILE = {
         displayName: '石钟煜_ishi',
         xHandle: 'naoto971001',
@@ -3361,7 +3394,19 @@
             c.beginPath(); c.moveTo(x, spec.gridTop - hdrRowH - topBannerH); c.lineTo(x, spec.gridTop + spec.gridH); c.stroke();
           });
 
-          // Column dividers & Track Labels (supports CJK layer names like A下下, A下, C上 cleanly!)
+          // Column dividers & Track Labels:
+          // Keep standard A/B/C/D letter inside the grid header; non-Latin (CJK/Japanese) names render vertically above!
+          const getStdColLetter = (idx) => {
+            let n = idx, s = '';
+            do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
+            return s;
+          };
+          const getGridHeaderLetter = (rawName, colIdx) => {
+            const nm = String(rawName || '').trim();
+            if (!nm) return getStdColLetter(colIdx);
+            if (/^[A-Za-z]{1,2}(\d+|[上下]+)?$/.test(nm)) return nm;
+            return getStdColLetter(colIdx);
+          };
           const drawTrackHeaderLabel = (lbl, col) => {
             if (!lbl) return;
             const colW = Math.max(10, col.xr - col.xl);
@@ -3373,13 +3418,23 @@
             c.fillText(lbl, cx, spec.gridTop + spec.gridH + 14, colW * 0.92);
           };
 
+          const colOff = Math.max(0, Number(state.cal.startColOffset) || 0);
+          const isRtl = state.cal.trackDir === 'rtl';
+          const mapColsOrdered = (cols) => {
+            const sliced = cols.slice(colOff);
+            return isRtl ? [...sliced].reverse() : sliced;
+          };
+
           blk.actionCols.forEach((col, i) => {
             if (i > 0) {
               c.strokeStyle = lineInk; c.globalAlpha = 0.45; c.lineWidth = 0.9;
               c.beginPath(); c.moveTo(col.xl, spec.gridTop - hdrRowH); c.lineTo(col.xl, spec.gridTop + spec.gridH); c.stroke();
               c.globalAlpha = 1;
             }
-            drawTrackHeaderLabel(state.tracks[i] || '', col);
+          });
+          mapColsOrdered(blk.actionCols).forEach((col, i) => {
+            const raw = state.tracks[i] || '';
+            drawTrackHeaderLabel(getGridHeaderLetter(raw, i), col);
           });
 
           blk.cellCols.forEach((col, i) => {
@@ -3388,8 +3443,12 @@
               c.beginPath(); c.moveTo(col.xl, spec.gridTop - hdrRowH); c.lineTo(col.xl, spec.gridTop + spec.gridH); c.stroke();
               c.globalAlpha = 1;
             }
-            const tIdx = (isOverflow && blk.actionCols.length > 0) ? (blk.actionCols.length + i) : i;
-            drawTrackHeaderLabel(state.tracks[tIdx] || '', col);
+          });
+          const ordActionCount = mapColsOrdered(blk.actionCols).length;
+          mapColsOrdered(blk.cellCols).forEach((col, i) => {
+            const tIdx = (isOverflow && ordActionCount > 0) ? (ordActionCount + i) : i;
+            const raw = state.tracks[tIdx] || '';
+            drawTrackHeaderLabel(getGridHeaderLetter(raw, tIdx), col);
           });
 
           // Horizontal frame lines (skipping Serif column)
@@ -3564,18 +3623,27 @@
       function applyContentOffset(res, W, H) {
         const ox = ((state.cal.contentOffsetX || 0) / 100) * W;
         const oy = ((state.cal.contentOffsetY || 0) / 100) * H;
-        if (!ox && !oy) return res;
-        const shiftCols = (cols) => cols.map(col => ({ ...col, xl: col.xl + ox, xr: col.xr + ox }));
+        const sx = (typeof state.cal.contentScaleX === 'number' && state.cal.contentScaleX > 0.2) ? state.cal.contentScaleX : 1;
+        const sy = (typeof state.cal.contentScaleY === 'number' && state.cal.contentScaleY > 0.2) ? state.cal.contentScaleY : 1;
+        if (!ox && !oy && sx === 1 && sy === 1) return res;
+        let originX = Infinity;
+        res.blocks.forEach(b => {
+          b.actionCols.forEach(col => { if (col.xl < originX) originX = col.xl; });
+          b.cellCols.forEach(col => { if (col.xl < originX) originX = col.xl; });
+        });
+        if (!isFinite(originX)) originX = 0;
+        const mapX = (x) => originX + (x - originX) * sx + ox;
+        const shiftCols = (cols) => cols.map(col => ({ ...col, xl: mapX(col.xl), xr: mapX(col.xr) }));
         return {
           gridTop: res.gridTop + oy,
-          gridH: res.gridH,
+          gridH: res.gridH * sy,
           blocks: res.blocks.map(b => ({
             actionCols: shiftCols(b.actionCols),
             cellCols: shiftCols(b.cellCols),
-            serifL: b.serifL ? b.serifL + ox : 0,
-            serifR: b.serifR ? b.serifR + ox : 0,
-            camL: b.camL ? b.camL + ox : 0,
-            camR: b.camR ? b.camR + ox : 0
+            serifL: b.serifL ? mapX(b.serifL) : 0,
+            serifR: b.serifR ? mapX(b.serifR) : 0,
+            camL: b.camL ? mapX(b.camL) : 0,
+            camR: b.camR ? mapX(b.camR) : 0
           }))
         };
       }
@@ -3721,12 +3789,13 @@
           const drawF = (key, cfg, txt) => {
             if (!cfg || !cfg.enabled || !txt) return;
             const px = (cfg.x / 100) * W, py = (cfg.y / 100) * H;
-            c.font = `${fontStylePrefix}bold ${hFontSize}px ${fontFamily}`;
+            const fsz = Math.max(9, Math.round(hFontSize * (cfg.scale || 1)));
+            c.font = `${fontStylePrefix}bold ${fsz}px ${fontFamily}`;
             c.fillStyle = ink; c.textAlign = cfg.align || 'center';
             const tw = Math.max(36, c.measureText(txt).width);
             const x1 = (cfg.align === 'left') ? px - 6 : (cfg.align === 'right' ? px - tw - 6 : px - tw / 2 - 8);
             const x2 = (cfg.align === 'left') ? px + tw + 8 : (cfg.align === 'right' ? px + 6 : px + tw / 2 + 8);
-            recordHeaderBox(key, cfg, x1, py - hFontSize * 0.72, x2, py + hFontSize * 0.72);
+            recordHeaderBox(key, cfg, x1, py - fsz * 0.72, x2, py + fsz * 0.72);
             c.fillText(txt, px, py);
           };
           drawF('title', h.title, state.meta.title);
@@ -3928,6 +3997,66 @@
 
         const fillMode = state.cal.fillMode || 'overflow';
 
+        // 2A-extra. Vertical Non-Latin (CJK / Japanese / Custom) Layer Names ABOVE corresponding A/B/C/D columns!
+        let maxVertLabelH = 0;
+        if (layout.blocks.length > 0) {
+          const isNonLetterLayerName = (nm) => {
+            const s = String(nm || '').trim();
+            if (!s) return false;
+            return !/^[A-Za-z]{1,2}(\d+|[上下]+)?$/.test(s);
+          };
+          const headerBannerTopY = gridTop - Math.max(46, rowH * 2.45);
+          const vFontSize = Math.max(11, Math.min(18, Math.round(W * 0.0115)));
+          const vLineStep = vFontSize * 1.12;
+
+          layout.blocks.forEach((blk) => {
+            const aCols = orderCols(blk.actionCols);
+            const cCols = orderCols(blk.cellCols);
+            const targetCols = (fillMode === 'overflow') ? [...aCols, ...cCols] : (aCols.length ? aCols : cCols);
+            targetCols.forEach((col, i) => {
+              const rawName = state.tracks[i] || '';
+              if (!isNonLetterLayerName(rawName)) return;
+              const chars = Array.from(rawName.trim());
+              if (!chars.length) return;
+              const colH = chars.length * vLineStep + 6;
+              if (colH > maxVertLabelH) maxVertLabelH = colH;
+              const cx = (col.xl + col.xr) / 2;
+              const bottomY = headerBannerTopY - 6;
+              c.save();
+              c.fillStyle = ink;
+              c.font = `600 ${vFontSize}px "Noto Sans SC", "Hiragino Sans", "Yu Gothic", sans-serif`;
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              chars.forEach((ch, ci) => {
+                const cy = bottomY - (chars.length - 1 - ci) * vLineStep - vFontSize * 0.45;
+                if (ch === '-' || ch === 'ー' || ch === '—' || ch === '～' || ch === '(' || ch === ')' || ch === '（' || ch === '）') {
+                  c.save();
+                  c.translate(cx, cy);
+                  c.rotate(Math.PI / 2);
+                  c.fillText(ch, 0, 0);
+                  c.restore();
+                } else {
+                  c.fillText(ch, cx, cy, Math.max(14, (col.xr - col.xl) * 0.95));
+                }
+              });
+              // Subtle vertical divider tick between adjacent named columns (matches authentic hand-sheet style)
+              if (i < targetCols.length - 1) {
+                const nextRaw = state.tracks[i + 1] || '';
+                if (isNonLetterLayerName(nextRaw)) {
+                  c.strokeStyle = ink;
+                  c.globalAlpha = 0.35;
+                  c.lineWidth = 1;
+                  c.beginPath();
+                  c.moveTo(col.xr, headerBannerTopY - 2);
+                  c.lineTo(col.xr, headerBannerTopY - Math.min(colH, vLineStep * 2.2));
+                  c.stroke();
+                }
+              }
+              c.restore();
+            });
+          });
+        }
+
         // 2B. Independent BG / BOOK Art Layer Bubbles & Arrows ABOVE the grid (never inside CELL!)
         if (state.bgLayers.length > 0 && layout.blocks.length > 0 && pageNum === 1) {
           const blk0 = layout.blocks[0];
@@ -3935,7 +4064,7 @@
           const cCols0 = orderCols(blk0.cellCols);
           const refCols = (fillMode === 'overflow') ? [...aCols0, ...cCols0] : (aCols0.length ? aCols0 : cCols0);
           if (refCols.length > 0) {
-            const headerTopY = gridTop - Math.max(48, rowH * 2.45);
+            const headerTopY = gridTop - Math.max(48, rowH * 2.45) - (maxVertLabelH > 0 ? Math.min(54, maxVertLabelH * 0.72) : 0);
             c.save();
             c.strokeStyle = ink; c.fillStyle = ink;
             const bubbleFont = Math.max(11, Math.round(W * 0.0105));
@@ -3972,16 +4101,19 @@
                 ? { stroke: bg.color, fill: state.cal.paperColor || '#ffffff' }
                 : (isBgType ? BG_PALETTE[bgColorCount++ % BG_PALETTE.length] : BOOK_PALETTE[bookColorCount++ % BOOK_PALETTE.length]);
 
+              const bScale = (typeof bg.scale === 'number' && bg.scale > 0.3) ? bg.scale : 1;
+              const bFontSz = Math.max(9, Math.round(bubbleFont * bScale));
+              c.font = `${fontStylePrefix}bold ${bFontSz}px ${fontFamily}`;
               const txtW = c.measureText(nameStr).width;
-              const rx = Math.max(22, txtW * 0.64 + 8);
-              const ry = Math.max(11, bubbleFont * 0.82);
+              const rx = Math.max(20, txtW * 0.64 + 8 * bScale);
+              const ry = Math.max(10, bFontSz * 0.82);
 
               let tier = 0;
               while (placedBubbles.some(p => p.tier === tier && Math.abs(p.x - arrowX) < (p.rx + rx + 6))) tier++;
               const defaultY = Math.max(H * 0.092, headerTopY - 26 - tier * (ry * 2.45));
               const bx = (typeof bg.customXPct === 'number') ? (bg.customXPct / 100) * W : arrowX;
               const by = (typeof bg.customYPct === 'number') ? (bg.customYPct / 100) * H : defaultY;
-              placedBubbles.push({ idx: bgIdx, x: bx, y: by, rx, ry, tier, name: nameStr, stroke: pal.stroke, fill: pal.fill, custom: typeof bg.customXPct === 'number' });
+              placedBubbles.push({ idx: bgIdx, x: bx, y: by, rx, ry, fontSz: bFontSz, tier, name: nameStr, stroke: pal.stroke, fill: pal.fill, custom: typeof bg.customXPct === 'number' });
             });
 
             // Pass 1: Draw all color-coded downward arrows FIRST (so upper arrows never cut through lower bubbles!)
@@ -4009,6 +4141,7 @@
               c.beginPath(); c.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); c.fill();
               c.stroke();
               c.fillStyle = p.stroke;
+              c.font = `${fontStylePrefix}bold ${p.fontSz || bubbleFont}px ${fontFamily}`;
               c.fillText(p.name, p.x, p.y + 0.5);
               if (targetCanvas === el.canvas) {
                 state.contentHitBoxes.push({ kind: 'bg', idx: p.idx, label: p.name, x1: p.x - p.rx - 4, y1: p.y - p.ry - 4, x2: p.x + p.rx + 4, y2: p.y + p.ry + 4 });
@@ -4592,37 +4725,49 @@
           c.save();
           c.lineCap = 'round'; c.lineJoin = 'round';
           allStrokes.forEach((st, sIdx) => {
-            if (!st.pts || st.pts.length < 2) return;
+            if (!st.pts || st.pts.length < 1) return;
             c.strokeStyle = st.color || '#dc2626';
-            c.lineWidth = Math.max(1.2, (st.width || 2.5) * (W / BASE_W));
-            c.beginPath();
+            c.fillStyle = st.color || '#dc2626';
+            const lw = Math.max(1.2, (st.width || 2.5) * (W / BASE_W));
+            c.lineWidth = lw;
             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
             const p0x = (st.pts[0].x / 100) * W, p0y = (st.pts[0].y / 100) * H;
             minX = maxX = p0x; minY = maxY = p0y;
-            c.moveTo(p0x, p0y);
-            for (let i = 1; i < st.pts.length - 1; i++) {
-              const px1 = (st.pts[i].x / 100) * W, py1 = (st.pts[i].y / 100) * H;
-              if (px1 < minX) minX = px1; if (px1 > maxX) maxX = px1;
-              if (py1 < minY) minY = py1; if (py1 > maxY) maxY = py1;
-              const mx = ((st.pts[i].x + st.pts[i + 1].x) / 200) * W;
-              const my = ((st.pts[i].y + st.pts[i + 1].y) / 200) * H;
-              c.quadraticCurveTo(px1, py1, mx, my);
+            if (st.pts.length === 1) {
+              c.beginPath();
+              c.arc(p0x, p0y, Math.max(1.2, lw * 0.55), 0, Math.PI * 2);
+              c.fill();
+            } else {
+              c.beginPath();
+              c.moveTo(p0x, p0y);
+              for (let i = 1; i < st.pts.length - 1; i++) {
+                const px1 = (st.pts[i].x / 100) * W, py1 = (st.pts[i].y / 100) * H;
+                if (px1 < minX) minX = px1; if (px1 > maxX) maxX = px1;
+                if (py1 < minY) minY = py1; if (py1 > maxY) maxY = py1;
+                const mx = ((st.pts[i].x + st.pts[i + 1].x) / 200) * W;
+                const my = ((st.pts[i].y + st.pts[i + 1].y) / 200) * H;
+                c.quadraticCurveTo(px1, py1, mx, my);
+              }
+              const last = st.pts[st.pts.length - 1];
+              const lx = (last.x / 100) * W, ly = (last.y / 100) * H;
+              if (lx < minX) minX = lx; if (lx > maxX) maxX = lx;
+              if (ly < minY) minY = ly; if (ly > maxY) maxY = ly;
+              c.lineTo(lx, ly);
+              c.stroke();
             }
-            const last = st.pts[st.pts.length - 1];
-            const lx = (last.x / 100) * W, ly = (last.y / 100) * H;
-            if (lx < minX) minX = lx; if (lx > maxX) maxX = lx;
-            if (ly < minY) minY = ly; if (ly > maxY) maxY = ly;
-            c.lineTo(lx, ly);
-            c.stroke();
-            if (targetCanvas === el.canvas && sIdx === state.selectedStrokeIdx && st !== state.activeStroke) {
-              c.save();
-              c.strokeStyle = '#b45309';
-              c.fillStyle = 'rgba(245, 158, 11, 0.08)';
-              c.lineWidth = 1.6;
-              c.setLineDash([4, 3]);
-              c.fillRect(minX - 6, minY - 6, (maxX - minX) + 12, (maxY - minY) + 12);
-              c.strokeRect(minX - 6, minY - 6, (maxX - minX) + 12, (maxY - minY) + 12);
-              c.restore();
+            if (targetCanvas === el.canvas && st !== state.activeStroke) {
+              const bx1 = minX - 6, by1 = minY - 6, bx2 = maxX + 6, by2 = maxY + 6;
+              state.contentHitBoxes.push({ kind: 'stroke', idx: sIdx, label: `笔迹 #${sIdx + 1}`, x1: bx1, y1: by1, x2: bx2, y2: by2 });
+              if (sIdx === state.selectedStrokeIdx) {
+                c.save();
+                c.strokeStyle = '#4E5E40';
+                c.fillStyle = 'rgba(126, 146, 99, 0.08)';
+                c.lineWidth = 1.6;
+                c.setLineDash([4, 3]);
+                c.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
+                c.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+                c.restore();
+              }
             }
           });
           c.restore();
@@ -4658,8 +4803,42 @@
           c.restore();
         }
 
-        // 2H. Draw Group Selection Bounding Box & Live Marquee Selection Rectangle (preview only!)
+        // 2H. Draw Corner Resize Handles for Selected Items + Group Bounding Box & Live Marquee (preview only!)
         if (targetCanvas === el.canvas && !includeCalibrationOverlay) {
+          state.resizeHandles = [];
+          const drawCornerHandles = (targetObj, x1, y1, x2, y2) => {
+            const hs = 8;
+            const corners = [
+              { corner: 'nw', x: x1, y: y1 },
+              { corner: 'ne', x: x2, y: y1 },
+              { corner: 'sw', x: x1, y: y2 },
+              { corner: 'se', x: x2, y: y2 }
+            ];
+            c.save();
+            c.fillStyle = '#ffffff';
+            c.strokeStyle = '#4E5E40';
+            c.lineWidth = 1.8;
+            corners.forEach(pt => {
+              c.fillRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
+              c.strokeRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
+              state.resizeHandles.push({ ...targetObj, corner: pt.corner, x: pt.x, y: pt.y, box: { x1, y1, x2, y2 } });
+            });
+            c.restore();
+          };
+          // Draw handles for currently selected single item (note, stroke, header, bg, or grid)
+          state.contentHitBoxes.forEach(hb => {
+            if (hb.kind === 'note' && (hb.idx === state.selectedNoteIdx || isItemSelected('note', hb.idx))) {
+              drawCornerHandles({ kind: 'note', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+            } else if (hb.kind === 'stroke' && hb.idx === state.selectedStrokeIdx) {
+              drawCornerHandles({ kind: 'stroke', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+            } else if (hb.kind === 'header' && isItemSelected('header', hb.key)) {
+              drawCornerHandles({ kind: 'header', key: hb.key }, hb.x1, hb.y1, hb.x2, hb.y2);
+            } else if (hb.kind === 'bg' && isItemSelected('bg', hb.idx)) {
+              drawCornerHandles({ kind: 'bg', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+            } else if (hb.kind === 'grid' && isItemSelected('grid', undefined)) {
+              drawCornerHandles({ kind: 'grid' }, hb.x1, hb.y1, hb.x2, hb.y2);
+            }
+          });
           if (state.selectedItems.length >= 2) {
             let gx1 = Infinity, gy1 = Infinity, gx2 = -Infinity, gy2 = -Infinity;
             state.contentHitBoxes.forEach(hb => {
@@ -5861,7 +6040,7 @@
           const detectedCap = d.actionEnabled ? d.actionCols : d.maxCols;
           let autoClonedMsg = '';
           if (state.cal.autoExpandCols !== false && state.tracks.length > detectedCap) {
-            state.cal.cloneVectorMode = true;
+            state.cal.cloneVectorMode = true; state.cal.contentOffsetX = 0; state.cal.contentOffsetY = 0; state.cal.contentScaleX = 1; state.cal.contentScaleY = 1;
             autoClonedMsg = ` · 原图仅 ${detectedCap} 列，已自动克隆同底色/同格式矢量表并扩至 ${state.tracks.length} 列！`;
           }
           el.autoDetectReport.textContent = d.summary + autoClonedMsg;
@@ -6043,7 +6222,7 @@
         if (state.loadedBgImg && state.cal.bgImageData && !state.cal.cloneVectorMode && state.cal.autoExpandCols !== false) {
           const cap = getStaticSheetCapacity();
           if (state.tracks.length > cap) {
-            state.cal.cloneVectorMode = true;
+            state.cal.cloneVectorMode = true; state.cal.contentOffsetX = 0; state.cal.contentOffsetY = 0; state.cal.contentScaleX = 1; state.cal.contentScaleY = 1;
             autoExpandNote = ` · 已自动克隆同格式矢量表并扩至 ${state.tracks.length} 列`;
           }
         }
@@ -6356,7 +6535,7 @@
           const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
           const pts = state.activeStroke.pts;
           const last = pts[pts.length - 1];
-          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.18) {
+          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.06) {
             pts.push({ x: xPct, y: yPct });
             renderPreview();
           }
@@ -6366,7 +6545,7 @@
           const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
           const pts = state.activeEraserStroke.pts;
           const last = pts[pts.length - 1];
-          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.18) {
+          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.06) {
             pts.push({ x: xPct, y: yPct });
             renderPreview();
           }
@@ -6508,7 +6687,7 @@
 
       window.addEventListener('mouseup', () => {
         if (state.activeStroke) {
-          if (state.activeStroke.pts.length >= 2) {
+          if (state.activeStroke.pts.length >= 1) {
             pushUndoSnapshot();
             if (!state.freehandStrokes[state.currentPage]) state.freehandStrokes[state.currentPage] = [];
             state.freehandStrokes[state.currentPage].push(state.activeStroke);
@@ -6938,8 +7117,18 @@
       el.btnCancelTwoPoint.addEventListener('click', () => cancelTwoPointSnap());
 
       el.btnModeOriginal.addEventListener('click', () => { state.cal.cloneVectorMode = false; renderPreview(); });
-      el.btnModeClone.addEventListener('click', () => { state.cal.cloneVectorMode = true; renderPreview(); showToast('已切换为「克隆同格式矢量表」模式（超出层数将自动扩列）', 'success'); });
-      el.btnBannerAutoClone.addEventListener('click', () => { state.cal.cloneVectorMode = true; renderPreview(); showToast(`已克隆该公司底色与版式并自动扩展至 ${state.tracks.length} 列！`, 'success'); });
+      function activateCloneVectorModeClean() {
+        state.cal.cloneVectorMode = true; state.cal.contentOffsetX = 0; state.cal.contentOffsetY = 0; state.cal.contentScaleX = 1; state.cal.contentScaleY = 1;
+        state.cal.contentOffsetX = 0;
+        state.cal.contentOffsetY = 0;
+        state.cal.contentScaleX = 1;
+        state.cal.contentScaleY = 1;
+        state.cal.cloneHeaders = makeDefaultHeaders(5.95);
+        if (state.style) state.style.yOffset = 0;
+        renderPreview();
+      }
+      el.btnModeClone.addEventListener('click', () => { activateCloneVectorModeClean(); showToast('已切换为「克隆同格式矢量表」模式（已自动零误差对齐）', 'success'); });
+      el.btnBannerAutoClone.addEventListener('click', () => { activateCloneVectorModeClean(); showToast(`已克隆该公司底色与版式并自动扩展至 ${state.tracks.length} 列！`, 'success'); });
       el.btnToolbarCloneToggle.addEventListener('click', () => {
         state.cal.cloneVectorMode = !state.cal.cloneVectorMode;
         renderPreview();
@@ -7006,15 +7195,26 @@
         el.cameraToolControls.classList.toggle('flex', tool === 'camera');
         el.penToolControls.classList.toggle('hidden', tool !== 'pen');
         el.penToolControls.classList.toggle('flex', tool === 'pen');
+        if (tool !== 'select' && state.showCalibrate) {
+          state.showCalibrate = false;
+          if (el.toggleCalibrate) el.toggleCalibrate.checked = false;
+        }
         if (el.eraserToolControls) {
           el.eraserToolControls.classList.toggle('hidden', tool !== 'eraser');
           el.eraserToolControls.classList.toggle('flex', tool === 'eraser');
+        }
+        const textToolCtrl = document.getElementById('textToolControls');
+        if (textToolCtrl) {
+          textToolCtrl.classList.toggle('hidden', tool !== 'text');
+          textToolCtrl.classList.toggle('flex', tool === 'text');
         }
         if (el.moveContentBar) {
           el.moveContentBar.classList.toggle('hidden', tool !== 'move');
           if (tool === 'move') updateMoveBarUI();
         }
-        el.canvas.style.cursor = (tool === 'pen' || tool === 'eraser') ? 'crosshair' : (tool === 'camera' ? 'ns-resize' : (tool === 'text' ? 'text' : (tool === 'move' ? 'grab' : 'default')));
+        el.canvas.style.touchAction = (tool === 'pen' || tool === 'eraser') ? 'none' : '';
+        const penCursorSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232A3522' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23ffffff' d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E") 2 22, crosshair`;
+        el.canvas.style.cursor = tool === 'pen' ? penCursorSvg : (tool === 'eraser' ? 'crosshair' : (tool === 'camera' ? 'ns-resize' : (tool === 'text' ? 'text' : (tool === 'move' ? 'grab' : 'default'))));
         renderPreview();
       }
 
@@ -7033,6 +7233,8 @@
           pushUndoSnapshot();
           state.cal.contentOffsetX = 0;
           state.cal.contentOffsetY = 0;
+          state.cal.contentScaleX = 1;
+          state.cal.contentScaleY = 1;
           if (state.cal.cloneVectorMode || !(state.loadedBgImg && state.cal.bgImageData)) {
             state.cal.cloneHeaders = makeDefaultHeaders(5.95);
             state.cal.headers = makeDefaultHeaders(5.95);
@@ -7174,7 +7376,7 @@
         if (val && state.pendingTextPos) {
           pushUndoSnapshot();
           if (!state.textNotes[state.currentPage]) state.textNotes[state.currentPage] = [];
-          const sz = Math.max(10, Math.min(60, parseInt(el.inlineTextSize && el.inlineTextSize.value, 10) || 16));
+          const sz = Math.max(10, Math.min(96, parseInt(el.inlineTextSize && el.inlineTextSize.value, 10) || 16));
           const clr = (el.inlineTextColor && el.inlineTextColor.value) || state.penColor || '#dc2626';
           state.textNotes[state.currentPage].push({
             xPct: state.pendingTextPos.xPct, yPct: state.pendingTextPos.yPct,
@@ -8152,7 +8354,7 @@
         const n = (state.textNotes[state.currentPage] || [])[state.selectedNoteIdx];
         if (!n) return;
         pushUndoSnapshot();
-        n.size = Math.max(10, Math.min(60, parseInt(el.inspNoteSize.value, 10) || 16));
+        n.size = Math.max(10, Math.min(96, parseInt(el.inspNoteSize.value, 10) || 16));
         renderPreview();
       });
       if (el.inspNoteColor) el.inspNoteColor.addEventListener('input', () => {
@@ -9015,7 +9217,7 @@
       if (window.lucide) window.lucide.createIcons();
     })();
   
-      // ===== v2.16.0 Empty Canvas Buttons & Right-Click Context Menu =====
+      // ===== v2.17.0 Empty Canvas Buttons & Right-Click Context Menu =====
       (function initV216Features() {
         const btnEmptyNew = document.getElementById('btnEmptyNewSheet');
         if (btnEmptyNew) {
@@ -9319,7 +9521,281 @@
         window.addEventListener('scroll', hideCtxMenu, true);
       })();
 
+
+      // ===== v2.17.0 Interactive Resize Handles, Live Pen Cursor & Stylus Support, Text Font-Size Bar =====
+      (function initV217Features() {
+        // A. Text Tool Controls (Font Size Select + Custom Number + Color) synced with Inline Text Box
+        const selSz = document.getElementById('textToolSizeSelect');
+        const inpSz = document.getElementById('textToolSizeInput');
+        const inpClr = document.getElementById('textToolColorPicker');
+        const applyTextToolSize = (val) => {
+          const sz = Math.max(10, Math.min(96, parseInt(val, 10) || 16));
+          if (inpSz) inpSz.value = String(sz);
+          if (el.inlineTextSize) el.inlineTextSize.value = String(sz);
+          if (selSz) {
+            const hasOpt = Array.from(selSz.options).some(o => Number(o.value) === sz);
+            if (hasOpt) selSz.value = String(sz);
+          }
+          // If a text note is currently selected, also update its size live!
+          if (state.selectedNoteIdx >= 0) {
+            const n = (state.textNotes[state.currentPage] || [])[state.selectedNoteIdx];
+            if (n) {
+              n.size = sz;
+              if (el.inspNoteSize) el.inspNoteSize.value = String(sz);
+              renderPreview();
+            }
+          }
+        };
+        if (selSz) selSz.addEventListener('change', (e) => applyTextToolSize(e.target.value));
+        if (inpSz) inpSz.addEventListener('input', (e) => applyTextToolSize(e.target.value));
+        if (el.inlineTextSize) {
+          el.inlineTextSize.addEventListener('input', (e) => {
+            const sz = Math.max(10, Math.min(96, parseInt(e.target.value, 10) || 16));
+            if (inpSz) inpSz.value = String(sz);
+          });
+        }
+        if (inpClr) {
+          inpClr.addEventListener('input', (e) => {
+            if (el.inlineTextColor) el.inlineTextColor.value = e.target.value;
+            if (state.selectedNoteIdx >= 0) {
+              const n = (state.textNotes[state.currentPage] || [])[state.selectedNoteIdx];
+              if (n) {
+                n.color = e.target.value;
+                if (el.inspNoteColor) el.inspNoteColor.value = e.target.value;
+                renderPreview();
+              }
+            }
+          });
+        }
+
+        // B. Live Floating Brush Cursor Ring for Pen & Eraser + Full Stylus/Touch Pointer Support
+        const brushRing = document.getElementById('canvasBrushCursor');
+        const updateBrushRing = (clientX, clientY, visible) => {
+          if (!brushRing) return;
+          const isPen = state.canvasTool === 'pen';
+          const isEraser = state.canvasTool === 'eraser';
+          if (!visible || (!isPen && !isEraser)) {
+            brushRing.style.display = 'none';
+            return;
+          }
+          const rect = el.canvas.getBoundingClientRect();
+          const scaleFactor = rect.width ? (rect.width / (el.canvas.width || BASE_W)) : 1;
+          const rawDia = isPen ? Math.max(6, (state.penWidth || 2.5) * 2.2 * scaleFactor) : Math.max(10, (state.eraserWidth || 16) * scaleFactor);
+          const dia = Math.max(6, Math.min(80, rawDia));
+          brushRing.style.display = 'block';
+          brushRing.style.left = clientX + 'px';
+          brushRing.style.top = clientY + 'px';
+          brushRing.style.width = dia + 'px';
+          brushRing.style.height = dia + 'px';
+          brushRing.className = isPen ? 'pen-mode' : 'eraser-mode';
+          if (isPen) {
+            brushRing.style.background = state.penColor || '#dc2626';
+            brushRing.style.borderColor = '#ffffff';
+          } else {
+            brushRing.style.background = 'rgba(255,255,255,0.45)';
+            brushRing.style.borderColor = '#4E5E40';
+          }
+        };
+
+        el.canvas.addEventListener('mousemove', (e) => {
+          updateBrushRing(e.clientX, e.clientY, true);
+          // Show diagonal resize cursor when hovering a corner resize handle
+          if ((state.canvasTool === 'select' || state.canvasTool === 'move') && state.resizeHandles && state.resizeHandles.length && state.lastRenderLayout && !state.dragging) {
+            const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+            const px = (xPct / 100) * state.lastRenderLayout.W;
+            const py = (yPct / 100) * state.lastRenderLayout.H;
+            const hit = state.resizeHandles.find(h => Math.abs(px - h.x) <= 9 && Math.abs(py - h.y) <= 9);
+            if (hit) {
+              el.canvas.style.cursor = (hit.corner === 'nw' || hit.corner === 'se') ? 'nwse-resize' : 'nesw-resize';
+            } else {
+              el.canvas.style.cursor = state.canvasTool === 'move' ? 'grab' : 'default';
+            }
+          }
+        });
+        el.canvas.addEventListener('mouseleave', () => updateBrushRing(0, 0, false));
+
+        // Pointer events fallback for Stylus (Wacom / Apple Pencil) & Touch when Pen or Eraser is active
+        let activePointerId = null;
+        el.canvas.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return; // mouse already handled by mousedown
+          if (state.canvasTool !== 'pen' && state.canvasTool !== 'eraser') return;
+          e.preventDefault();
+          activePointerId = e.pointerId;
+          try { el.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+          updateBrushRing(e.clientX, e.clientY, true);
+          if (state.canvasTool === 'pen') {
+            state.activeStroke = { color: state.penColor, width: state.penWidth, pts: [{ x: xPct, y: yPct }] };
+          } else {
+            state.activeEraserStroke = { color: state.cal.paperColor || '#ffffff', width: state.eraserWidth, pts: [{ x: xPct, y: yPct }] };
+          }
+          renderPreview();
+        }, { passive: false });
+
+        el.canvas.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || e.pointerId !== activePointerId) return;
+          if (!state.activeStroke && !state.activeEraserStroke) return;
+          e.preventDefault();
+          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+          updateBrushRing(e.clientX, e.clientY, true);
+          const target = state.activeStroke || state.activeEraserStroke;
+          const last = target.pts[target.pts.length - 1];
+          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.06) {
+            target.pts.push({ x: xPct, y: yPct });
+            renderPreview();
+          }
+        }, { passive: false });
+
+        const endPointerStroke = (e) => {
+          if (e.pointerType === 'mouse' || e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          updateBrushRing(0, 0, false);
+          if (state.activeStroke) {
+            if (state.activeStroke.pts.length >= 1) {
+              pushUndoSnapshot();
+              if (!state.freehandStrokes[state.currentPage]) state.freehandStrokes[state.currentPage] = [];
+              state.freehandStrokes[state.currentPage].push(state.activeStroke);
+              if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
+              state.drawHistory[state.currentPage].push('pen');
+            }
+            state.activeStroke = null;
+            renderPreview();
+          }
+          if (state.activeEraserStroke) {
+            if (state.activeEraserStroke.pts.length >= 1) {
+              pushUndoSnapshot();
+              if (!state.eraserStrokes[state.currentPage]) state.eraserStrokes[state.currentPage] = [];
+              state.eraserStrokes[state.currentPage].push(state.activeEraserStroke);
+              if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
+              state.drawHistory[state.currentPage].push('eraser');
+            }
+            state.activeEraserStroke = null;
+            renderPreview();
+          }
+        };
+        el.canvas.addEventListener('pointerup', endPointerStroke);
+        el.canvas.addEventListener('pointercancel', endPointerStroke);
+
+        // C. Free Corner-Border Resize Dragging for Selected Content (Notes, Strokes, Headers, BG Bubbles, Grid)
+        let activeResize = null;
+        el.canvas.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || state.showCalibrate) return;
+          if (!state.resizeHandles || !state.resizeHandles.length || !state.lastRenderLayout) return;
+          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+          const lay = state.lastRenderLayout;
+          const px = (xPct / 100) * lay.W;
+          const py = (yPct / 100) * lay.H;
+          const hit = state.resizeHandles.find(h => Math.abs(px - h.x) <= 9 && Math.abs(py - h.y) <= 9);
+          if (!hit) return;
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          pushUndoSnapshot();
+
+          const b = hit.box;
+          const cx = (b.x1 + b.x2) / 2;
+          const cy = (b.y1 + b.y2) / 2;
+          const origDist = Math.max(10, Math.hypot(px - cx, py - cy));
+          const origW = Math.max(12, b.x2 - b.x1);
+          const origH = Math.max(12, b.y2 - b.y1);
+
+          activeResize = {
+            hit,
+            startPx: px,
+            startPy: py,
+            cx, cy,
+            origDist,
+            origW, origH,
+            origBox: { ...b }
+          };
+
+          if (hit.kind === 'note') {
+            const n = (state.textNotes[state.currentPage] || [])[hit.idx];
+            if (n) activeResize.origSize = n.size || 16;
+          } else if (hit.kind === 'stroke') {
+            const st = (state.freehandStrokes[state.currentPage] || [])[hit.idx];
+            if (st) {
+              activeResize.origPts = st.pts.map(p => ({ x: p.x, y: p.y }));
+              activeResize.origWidth = st.width || 2.5;
+              activeResize.cxPct = (cx / lay.W) * 100;
+              activeResize.cyPct = (cy / lay.H) * 100;
+            }
+          } else if (hit.kind === 'header') {
+            const hdrs = getActiveHeaders();
+            const cfg = hdrs[hit.key];
+            if (cfg) activeResize.origScale = cfg.scale || 1;
+          } else if (hit.kind === 'bg') {
+            const bg = state.bgLayers[hit.idx];
+            if (bg) activeResize.origScale = bg.scale || 1;
+          } else if (hit.kind === 'grid') {
+            activeResize.origScaleX = state.cal.contentScaleX || 1;
+            activeResize.origScaleY = state.cal.contentScaleY || 1;
+          }
+        }, true);
+
+        window.addEventListener('mousemove', (e) => {
+          if (!activeResize || !state.lastRenderLayout) return;
+          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+          const lay = state.lastRenderLayout;
+          const px = (xPct / 100) * lay.W;
+          const py = (yPct / 100) * lay.H;
+          const curDist = Math.max(6, Math.hypot(px - activeResize.cx, py - activeResize.cy));
+          const ratio = Math.max(0.35, Math.min(3.2, curDist / activeResize.origDist));
+          const h = activeResize.hit;
+
+          if (h.kind === 'note') {
+            const n = (state.textNotes[state.currentPage] || [])[h.idx];
+            if (n) {
+              n.size = Math.max(10, Math.min(96, Math.round(activeResize.origSize * ratio)));
+              if (el.inspNoteSize) el.inspNoteSize.value = String(n.size);
+              if (inpSz) inpSz.value = String(n.size);
+              renderPreview();
+            }
+          } else if (h.kind === 'stroke') {
+            const st = (state.freehandStrokes[state.currentPage] || [])[h.idx];
+            if (st && activeResize.origPts) {
+              const cxP = activeResize.cxPct, cyP = activeResize.cyPct;
+              st.pts = activeResize.origPts.map(p => ({
+                x: Math.max(0.5, Math.min(99.5, +(cxP + (p.x - cxP) * ratio).toFixed(3))),
+                y: Math.max(0.5, Math.min(99.5, +(cyP + (p.y - cyP) * ratio).toFixed(3)))
+              }));
+              st.width = Math.max(1.2, Math.min(14, +(activeResize.origWidth * Math.pow(ratio, 0.5)).toFixed(2)));
+              renderPreview();
+            }
+          } else if (h.kind === 'header') {
+            const hdrs = getActiveHeaders();
+            const cfg = hdrs[h.key];
+            if (cfg) {
+              cfg.scale = Math.max(0.5, Math.min(2.6, +(activeResize.origScale * ratio).toFixed(2)));
+              renderPreview();
+            }
+          } else if (h.kind === 'bg') {
+            const bg = state.bgLayers[h.idx];
+            if (bg) {
+              bg.scale = Math.max(0.5, Math.min(2.6, +(activeResize.origScale * ratio).toFixed(2)));
+              renderPreview();
+            }
+          } else if (h.kind === 'grid') {
+            const dxSign = (h.corner === 'ne' || h.corner === 'se') ? 1 : -1;
+            const dySign = (h.corner === 'sw' || h.corner === 'se') ? 1 : -1;
+            const sxRatio = Math.max(0.5, Math.min(2.0, (activeResize.origW + (px - activeResize.startPx) * dxSign) / activeResize.origW));
+            const syRatio = Math.max(0.5, Math.min(2.0, (activeResize.origH + (py - activeResize.startPy) * dySign) / activeResize.origH));
+            state.cal.contentScaleX = Math.max(0.5, Math.min(2.0, +(activeResize.origScaleX * sxRatio).toFixed(3)));
+            state.cal.contentScaleY = Math.max(0.5, Math.min(2.0, +(activeResize.origScaleY * syRatio).toFixed(3)));
+            renderPreview();
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (activeResize) {
+            activeResize = null;
+            scheduleAutoSave();
+          }
+        });
+      })();
+
 </script>
   <div id="dataContextMenu" class="hidden" role="menu"></div>
+  <div id="canvasBrushCursor" aria-hidden="true"></div>
 </body>
 </html>
