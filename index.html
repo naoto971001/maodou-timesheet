@@ -442,7 +442,7 @@
       #printContainer img { width: 100%; height: auto; page-break-after: always; display: block; }
       #printContainer img:last-child { page-break-after: auto; }
     }
-    /* v2.17.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
+    /* v2.18.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
     .canvas-tool-btn {
       display: inline-flex;
       align-items: center;
@@ -629,7 +629,7 @@
       display: none !important;
     }
 
-    /* v2.17.0 Live Brush Cursor Ring & Resize Handles */
+    /* v2.18.0 Live Brush Cursor Ring & Resize Handles */
     #canvasBrushCursor {
       position: fixed;
       pointer-events: none;
@@ -662,7 +662,7 @@
           </svg>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-[15px] font-semibold text-[#182416] tracking-tight truncate">毛豆TimeSheet</h1>
-          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.17.0</span>
+          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.18.0</span>
         </div>
       </div>
 
@@ -1742,7 +1742,7 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.17.0</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.18.0</span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f2f2f7] border border-[#D7E0CB] text-[#48484a] text-[10px] font-medium">✨ Made with AI</span>
                 <button id="btnShareAppUrl" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EFF2D8] hover:bg-[#D6EAD4] border border-[#C4D1B1] text-[#4E5E40] text-[10px] font-medium cursor-pointer transition" title="复制当前网站链接分享给朋友">🔗 分享网址</button>
               </div>
@@ -1843,7 +1843,7 @@
         <div class="flex items-center gap-2.5">
           <i data-lucide="book-open" class="w-4 h-4 text-[#4E5E40]"></i>
           <h2 class="text-sm font-bold text-[#2A3522]">毛豆TimeSheet 使用说明书</h2>
-          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.17.0</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.18.0</span>
         </div>
         <button id="btnCloseModal" class="p-1 rounded-lg hover:bg-white/70 text-[#4E5E40] cursor-pointer" title="关闭说明书">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1960,7 +1960,7 @@
       const STORAGE_KEY_WORKSPACE = 'animesheet_autosave_workspace_v1';
       const STORAGE_KEY_TABS = 'animesheet_autosave_tabs_v2';
       const STORAGE_KEY_AUTHOR = 'maodousheet_author_profile_v1';
-      const APP_VERSION = 'v2.17.0';
+      const APP_VERSION = 'v2.18.0';
       const DEFAULT_AUTHOR_PROFILE = {
         displayName: '石钟煜_ishi',
         xHandle: 'naoto971001',
@@ -4803,42 +4803,36 @@
           c.restore();
         }
 
-        // 2H. Draw Corner Resize Handles for Selected Items + Group Bounding Box & Live Marquee (preview only!)
+        // 2H. Draw Large Zoom-Aware 8-Point Resize Handles for Selected Items & Groups + Live Marquee (preview only!)
         if (targetCanvas === el.canvas && !includeCalibrationOverlay) {
           state.resizeHandles = [];
-          const drawCornerHandles = (targetObj, x1, y1, x2, y2) => {
-            const hs = 8;
-            const corners = [
+          const hs = Math.max(16, Math.round(W * 0.0115));
+          const drawResizeHandles = (targetObj, x1, y1, x2, y2) => {
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            const pts = [
               { corner: 'nw', x: x1, y: y1 },
+              { corner: 'n',  x: mx, y: y1 },
               { corner: 'ne', x: x2, y: y1 },
+              { corner: 'e',  x: x2, y: my },
+              { corner: 'se', x: x2, y: y2 },
+              { corner: 's',  x: mx, y: y2 },
               { corner: 'sw', x: x1, y: y2 },
-              { corner: 'se', x: x2, y: y2 }
+              { corner: 'w',  x: x1, y: my }
             ];
             c.save();
             c.fillStyle = '#ffffff';
             c.strokeStyle = '#4E5E40';
-            c.lineWidth = 1.8;
-            corners.forEach(pt => {
-              c.fillRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
-              c.strokeRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs);
+            c.lineWidth = Math.max(2.2, W * 0.0015);
+            pts.forEach(pt => {
+              c.beginPath();
+              c.roundRect(pt.x - hs / 2, pt.y - hs / 2, hs, hs, 3);
+              c.fill();
+              c.stroke();
               state.resizeHandles.push({ ...targetObj, corner: pt.corner, x: pt.x, y: pt.y, box: { x1, y1, x2, y2 } });
             });
             c.restore();
           };
-          // Draw handles for currently selected single item (note, stroke, header, bg, or grid)
-          state.contentHitBoxes.forEach(hb => {
-            if (hb.kind === 'note' && (hb.idx === state.selectedNoteIdx || isItemSelected('note', hb.idx))) {
-              drawCornerHandles({ kind: 'note', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
-            } else if (hb.kind === 'stroke' && hb.idx === state.selectedStrokeIdx) {
-              drawCornerHandles({ kind: 'stroke', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
-            } else if (hb.kind === 'header' && isItemSelected('header', hb.key)) {
-              drawCornerHandles({ kind: 'header', key: hb.key }, hb.x1, hb.y1, hb.x2, hb.y2);
-            } else if (hb.kind === 'bg' && isItemSelected('bg', hb.idx)) {
-              drawCornerHandles({ kind: 'bg', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
-            } else if (hb.kind === 'grid' && isItemSelected('grid', undefined)) {
-              drawCornerHandles({ kind: 'grid' }, hb.x1, hb.y1, hb.x2, hb.y2);
-            }
-          });
+
           if (state.selectedItems.length >= 2) {
             let gx1 = Infinity, gy1 = Infinity, gx2 = -Infinity, gy2 = -Infinity;
             state.contentHitBoxes.forEach(hb => {
@@ -4850,14 +4844,29 @@
             });
             if (isFinite(gx1)) {
               c.save();
-              c.strokeStyle = '#0071e3';
-              c.fillStyle = 'rgba(0, 113, 227, 0.04)';
-              c.lineWidth = 1.6;
+              c.strokeStyle = '#4E5E40';
+              c.fillStyle = 'rgba(126, 146, 99, 0.06)';
+              c.lineWidth = 2.0;
               c.setLineDash([6, 4]);
               c.beginPath(); c.roundRect(gx1 - 6, gy1 - 6, (gx2 - gx1) + 12, (gy2 - gy1) + 12, 6);
               c.fill(); c.stroke();
               c.restore();
+              drawResizeHandles({ kind: 'group' }, gx1 - 6, gy1 - 6, gx2 + 6, gy2 + 6);
             }
+          } else {
+            state.contentHitBoxes.forEach(hb => {
+              if (hb.kind === 'note' && (hb.idx === state.selectedNoteIdx || isItemSelected('note', hb.idx))) {
+                drawResizeHandles({ kind: 'note', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+              } else if (hb.kind === 'stroke' && hb.idx === state.selectedStrokeIdx) {
+                drawResizeHandles({ kind: 'stroke', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+              } else if (hb.kind === 'header' && isItemSelected('header', hb.key)) {
+                drawResizeHandles({ kind: 'header', key: hb.key }, hb.x1, hb.y1, hb.x2, hb.y2);
+              } else if (hb.kind === 'bg' && isItemSelected('bg', hb.idx)) {
+                drawResizeHandles({ kind: 'bg', idx: hb.idx }, hb.x1, hb.y1, hb.x2, hb.y2);
+              } else if (hb.kind === 'grid' && isItemSelected('grid', undefined)) {
+                drawResizeHandles({ kind: 'grid' }, hb.x1, hb.y1, hb.x2, hb.y2);
+              }
+            });
           }
           if (state.marqueeBox) {
             const mb = state.marqueeBox;
@@ -6280,13 +6289,9 @@
         // Interactive Tools (when not calibrating): Freehand Pen, Text Note, Camera Placement, Select/Drag
         if (!state.showCalibrate) {
           const lay = state.lastRenderLayout;
-          if (state.canvasTool === 'pen') {
-            state.activeStroke = { color: state.penColor, width: state.penWidth, pts: [{ x: xPct, y: yPct }] };
-            renderPreview(); return;
-          }
-          if (state.canvasTool === 'eraser') {
-            state.activeEraserStroke = { color: state.cal.paperColor || '#ffffff', width: state.eraserWidth, pts: [{ x: xPct, y: yPct }] };
-            renderPreview(); return;
+          if (state.canvasTool === 'pen' || state.canvasTool === 'eraser') {
+            // Handled exclusively by unified Pointer Events (supports mouse, Wacom/Huion/XP-Pen stylus & touch without conflicts)
+            return;
           }
           if (state.canvasTool === 'text') {
             // If clicking an existing text note, select & drag it immediately instead of creating an overlapping one!
@@ -7212,7 +7217,10 @@
           el.moveContentBar.classList.toggle('hidden', tool !== 'move');
           if (tool === 'move') updateMoveBarUI();
         }
-        el.canvas.style.touchAction = (tool === 'pen' || tool === 'eraser') ? 'none' : '';
+        const lockTouch = (tool === 'pen' || tool === 'eraser' || tool === 'move') ? 'none' : '';
+        el.canvas.style.touchAction = lockTouch;
+        if (el.canvasWrapper) el.canvasWrapper.style.touchAction = lockTouch;
+        if (el.canvasViewport) el.canvasViewport.style.touchAction = (tool === 'pen' || tool === 'eraser') ? 'none' : '';
         const penCursorSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232A3522' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23ffffff' d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E") 2 22, crosshair`;
         el.canvas.style.cursor = tool === 'pen' ? penCursorSvg : (tool === 'eraser' ? 'crosshair' : (tool === 'camera' ? 'ns-resize' : (tool === 'text' ? 'text' : (tool === 'move' ? 'grab' : 'default'))));
         renderPreview();
@@ -9217,7 +9225,7 @@
       if (window.lucide) window.lucide.createIcons();
     })();
   
-      // ===== v2.17.0 Empty Canvas Buttons & Right-Click Context Menu =====
+      // ===== v2.18.0 Empty Canvas Buttons & Right-Click Context Menu =====
       (function initV216Features() {
         const btnEmptyNew = document.getElementById('btnEmptyNewSheet');
         if (btnEmptyNew) {
@@ -9522,8 +9530,8 @@
       })();
 
 
-      // ===== v2.17.0 Interactive Resize Handles, Live Pen Cursor & Stylus Support, Text Font-Size Bar =====
-      (function initV217Features() {
+      // ===== v2.18.0 Unified Pointer-Event Pen/Tablet Engine, 8-Point Resize Handles & Text Size Sync =====
+      (function initV218Features() {
         // A. Text Tool Controls (Font Size Select + Custom Number + Color) synced with Inline Text Box
         const selSz = document.getElementById('textToolSizeSelect');
         const inpSz = document.getElementById('textToolSizeInput');
@@ -9536,7 +9544,6 @@
             const hasOpt = Array.from(selSz.options).some(o => Number(o.value) === sz);
             if (hasOpt) selSz.value = String(sz);
           }
-          // If a text note is currently selected, also update its size live!
           if (state.selectedNoteIdx >= 0) {
             const n = (state.textNotes[state.currentPage] || [])[state.selectedNoteIdx];
             if (n) {
@@ -9568,7 +9575,7 @@
           });
         }
 
-        // B. Live Floating Brush Cursor Ring for Pen & Eraser + Full Stylus/Touch Pointer Support
+        // B. Live Floating Brush Cursor Ring (tracks mouse AND stylus hover!)
         const brushRing = document.getElementById('canvasBrushCursor');
         const updateBrushRing = (clientX, clientY, visible) => {
           if (!brushRing) return;
@@ -9580,8 +9587,8 @@
           }
           const rect = el.canvas.getBoundingClientRect();
           const scaleFactor = rect.width ? (rect.width / (el.canvas.width || BASE_W)) : 1;
-          const rawDia = isPen ? Math.max(6, (state.penWidth || 2.5) * 2.2 * scaleFactor) : Math.max(10, (state.eraserWidth || 16) * scaleFactor);
-          const dia = Math.max(6, Math.min(80, rawDia));
+          const rawDia = isPen ? Math.max(7, (state.penWidth || 2.5) * 2.4 * scaleFactor) : Math.max(12, (state.eraserWidth || 16) * scaleFactor);
+          const dia = Math.max(7, Math.min(84, rawDia));
           brushRing.style.display = 'block';
           brushRing.style.left = clientX + 'px';
           brushRing.style.top = clientY + 'px';
@@ -9597,203 +9604,271 @@
           }
         };
 
-        el.canvas.addEventListener('mousemove', (e) => {
-          updateBrushRing(e.clientX, e.clientY, true);
-          // Show diagonal resize cursor when hovering a corner resize handle
-          if ((state.canvasTool === 'select' || state.canvasTool === 'move') && state.resizeHandles && state.resizeHandles.length && state.lastRenderLayout && !state.dragging) {
-            const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
-            const px = (xPct / 100) * state.lastRenderLayout.W;
-            const py = (yPct / 100) * state.lastRenderLayout.H;
-            const hit = state.resizeHandles.find(h => Math.abs(px - h.x) <= 9 && Math.abs(py - h.y) <= 9);
+        // Helper: find resize handle under pointer using screen-aware generous hit radius (~15px on screen!)
+        const findHitResizeHandle = (clientX, clientY) => {
+          if (!state.resizeHandles || !state.resizeHandles.length || !state.lastRenderLayout) return null;
+          const rect = el.canvas.getBoundingClientRect();
+          if (!rect.width) return null;
+          const lay = state.lastRenderLayout;
+          const { xPct, yPct } = getCanvasNormalizedCoords(clientX, clientY);
+          const px = (xPct / 100) * lay.W;
+          const py = (yPct / 100) * lay.H;
+          const hitTol = Math.max(18, (15 / rect.width) * lay.W);
+          let best = null, bestD = Infinity;
+          for (const h of state.resizeHandles) {
+            const d = Math.hypot(px - h.x, py - h.y);
+            if (d <= hitTol && d < bestD) { best = h; bestD = d; }
+          }
+          return best;
+        };
+
+        const cornerToCursor = (corner) => {
+          if (corner === 'nw' || corner === 'se') return 'nwse-resize';
+          if (corner === 'ne' || corner === 'sw') return 'nesw-resize';
+          if (corner === 'n' || corner === 's') return 'ns-resize';
+          return 'ew-resize';
+        };
+
+        // C. Unified Pointer Events for Pen/Eraser (Mouse + Wacom/Huion/XP-Pen Stylus + Touch) AND 8-Point Resize Dragging
+        let drawPointerId = null;
+        let activeResize = null;
+        let resizePointerId = null;
+
+        el.canvas.addEventListener('pointerdown', (e) => {
+          // Ignore right-click / middle-click (allow context menu)
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (state.showCalibrate) return;
+
+          // 1) Check 8-point Resize Handles FIRST (in select or move mode)
+          if (state.canvasTool === 'select' || state.canvasTool === 'move') {
+            const hit = findHitResizeHandle(e.clientX, e.clientY);
             if (hit) {
-              el.canvas.style.cursor = (hit.corner === 'nw' || hit.corner === 'se') ? 'nwse-resize' : 'nesw-resize';
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              resizePointerId = e.pointerId;
+              try { el.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+              pushUndoSnapshot();
+
+              const lay = state.lastRenderLayout;
+              const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+              const px = (xPct / 100) * lay.W;
+              const py = (yPct / 100) * lay.H;
+              const b = hit.box;
+              const cx = (b.x1 + b.x2) / 2;
+              const cy = (b.y1 + b.y2) / 2;
+              const origDist = Math.max(10, Math.hypot(px - cx, py - cy));
+              const origW = Math.max(12, b.x2 - b.x1);
+              const origH = Math.max(12, b.y2 - b.y1);
+
+              activeResize = {
+                hit, startPx: px, startPy: py, cx, cy,
+                origDist, origW, origH, origBox: { ...b }
+              };
+
+              if (hit.kind === 'note') {
+                const n = (state.textNotes[state.currentPage] || [])[hit.idx];
+                if (n) activeResize.origSize = n.size || 16;
+              } else if (hit.kind === 'stroke') {
+                const st = (state.freehandStrokes[state.currentPage] || [])[hit.idx];
+                if (st) {
+                  activeResize.origPts = st.pts.map(p => ({ x: p.x, y: p.y }));
+                  activeResize.origWidth = st.width || 2.5;
+                  activeResize.cxPct = (cx / lay.W) * 100;
+                  activeResize.cyPct = (cy / lay.H) * 100;
+                }
+              } else if (hit.kind === 'header') {
+                const hdrs = getActiveHeaders();
+                const cfg = hdrs[hit.key];
+                if (cfg) activeResize.origScale = cfg.scale || 1;
+              } else if (hit.kind === 'bg') {
+                const bg = state.bgLayers[hit.idx];
+                if (bg) activeResize.origScale = bg.scale || 1;
+              } else if (hit.kind === 'grid') {
+                activeResize.origScaleX = state.cal.contentScaleX || 1;
+                activeResize.origScaleY = state.cal.contentScaleY || 1;
+              } else if (hit.kind === 'group') {
+                const hdrs = getActiveHeaders();
+                activeResize.groupItems = state.selectedItems.map(it => {
+                  if (it.kind === 'header' && hdrs[it.key]) return { kind: 'header', key: it.key, origScale: hdrs[it.key].scale || 1 };
+                  if (it.kind === 'bg' && state.bgLayers[it.idx]) return { kind: 'bg', idx: it.idx, origScale: state.bgLayers[it.idx].scale || 1 };
+                  if (it.kind === 'note' && (state.textNotes[state.currentPage] || [])[it.idx]) return { kind: 'note', idx: it.idx, origSize: state.textNotes[state.currentPage][it.idx].size || 16 };
+                  if (it.kind === 'grid') return { kind: 'grid', origScaleX: state.cal.contentScaleX || 1, origScaleY: state.cal.contentScaleY || 1 };
+                  return null;
+                }).filter(Boolean);
+              }
+              return;
+            }
+          }
+
+          // 2) Unified Pen & Eraser Stroke Start (handles Mouse, Wacom/Huion/XP-Pen Stylus, Apple Pencil & Touch!)
+          if (state.canvasTool === 'pen' || state.canvasTool === 'eraser') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            drawPointerId = e.pointerId;
+            try { el.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+            updateBrushRing(e.clientX, e.clientY, true);
+            if (state.canvasTool === 'pen') {
+              state.activeStroke = {
+                color: state.penColor || '#dc2626',
+                width: state.penWidth || 2.5,
+                pts: [{ x: xPct, y: yPct }]
+              };
+            } else {
+              state.activeEraserStroke = {
+                color: (state.cal && state.cal.paperColor) || '#ffffff',
+                width: state.eraserWidth || 16,
+                pts: [{ x: xPct, y: yPct }]
+              };
+            }
+            renderPreview();
+          }
+        }, true);
+
+        el.canvas.addEventListener('pointermove', (e) => {
+          updateBrushRing(e.clientX, e.clientY, true);
+
+          // 1) Active Resize Drag
+          if (activeResize && e.pointerId === resizePointerId && state.lastRenderLayout) {
+            e.preventDefault();
+            const lay = state.lastRenderLayout;
+            const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
+            const px = (xPct / 100) * lay.W;
+            const py = (yPct / 100) * lay.H;
+            const h = activeResize.hit;
+            const dxSign = (h.corner.includes('e')) ? 1 : (h.corner.includes('w') ? -1 : 0);
+            const dySign = (h.corner.includes('s')) ? 1 : (h.corner.includes('n') ? -1 : 0);
+            const sxRatio = dxSign !== 0 ? Math.max(0.35, Math.min(3.0, (activeResize.origW + (px - activeResize.startPx) * dxSign) / activeResize.origW)) : 1;
+            const syRatio = dySign !== 0 ? Math.max(0.35, Math.min(3.0, (activeResize.origH + (py - activeResize.startPy) * dySign) / activeResize.origH)) : 1;
+            const uniformRatio = (dxSign !== 0 && dySign !== 0)
+              ? Math.max(0.35, Math.min(3.2, Math.hypot(px - activeResize.cx, py - activeResize.cy) / activeResize.origDist))
+              : (dxSign !== 0 ? sxRatio : syRatio);
+
+            if (h.kind === 'note') {
+              const n = (state.textNotes[state.currentPage] || [])[h.idx];
+              if (n) {
+                n.size = Math.max(10, Math.min(96, Math.round(activeResize.origSize * uniformRatio)));
+                if (el.inspNoteSize) el.inspNoteSize.value = String(n.size);
+                if (inpSz) inpSz.value = String(n.size);
+                renderPreview();
+              }
+            } else if (h.kind === 'stroke') {
+              const st = (state.freehandStrokes[state.currentPage] || [])[h.idx];
+              if (st && activeResize.origPts) {
+                const cxP = activeResize.cxPct, cyP = activeResize.cyPct;
+                const rx = dxSign !== 0 ? sxRatio : uniformRatio;
+                const ry = dySign !== 0 ? syRatio : uniformRatio;
+                st.pts = activeResize.origPts.map(p => ({
+                  x: Math.max(0.5, Math.min(99.5, +(cxP + (p.x - cxP) * rx).toFixed(3))),
+                  y: Math.max(0.5, Math.min(99.5, +(cyP + (p.y - cyP) * ry).toFixed(3)))
+                }));
+                st.width = Math.max(1.2, Math.min(14, +(activeResize.origWidth * Math.pow(uniformRatio, 0.45)).toFixed(2)));
+                renderPreview();
+              }
+            } else if (h.kind === 'header') {
+              const hdrs = getActiveHeaders();
+              const cfg = hdrs[h.key];
+              if (cfg) {
+                cfg.scale = Math.max(0.5, Math.min(2.8, +(activeResize.origScale * uniformRatio).toFixed(2)));
+                renderPreview();
+              }
+            } else if (h.kind === 'bg') {
+              const bg = state.bgLayers[h.idx];
+              if (bg) {
+                bg.scale = Math.max(0.5, Math.min(2.8, +(activeResize.origScale * uniformRatio).toFixed(2)));
+                renderPreview();
+              }
+            } else if (h.kind === 'grid') {
+              state.cal.contentScaleX = Math.max(0.45, Math.min(2.2, +(activeResize.origScaleX * sxRatio).toFixed(3)));
+              state.cal.contentScaleY = Math.max(0.45, Math.min(2.2, +(activeResize.origScaleY * syRatio).toFixed(3)));
+              renderPreview();
+            } else if (h.kind === 'group' && activeResize.groupItems) {
+              const hdrs = getActiveHeaders();
+              activeResize.groupItems.forEach(gi => {
+                if (gi.kind === 'header' && hdrs[gi.key]) hdrs[gi.key].scale = Math.max(0.5, Math.min(2.8, +(gi.origScale * uniformRatio).toFixed(2)));
+                else if (gi.kind === 'bg' && state.bgLayers[gi.idx]) state.bgLayers[gi.idx].scale = Math.max(0.5, Math.min(2.8, +(gi.origScale * uniformRatio).toFixed(2)));
+                else if (gi.kind === 'note' && (state.textNotes[state.currentPage] || [])[gi.idx]) state.textNotes[state.currentPage][gi.idx].size = Math.max(10, Math.min(96, Math.round(gi.origSize * uniformRatio)));
+                else if (gi.kind === 'grid') {
+                  state.cal.contentScaleX = Math.max(0.45, Math.min(2.2, +(gi.origScaleX * sxRatio).toFixed(3)));
+                  state.cal.contentScaleY = Math.max(0.45, Math.min(2.2, +(gi.origScaleY * syRatio).toFixed(3)));
+                }
+              });
+              renderPreview();
+            }
+            return;
+          }
+
+          // 2) Active Pen / Eraser Stroke Move (uses getCoalescedEvents for silky-smooth Wacom/stylus strokes!)
+          if (drawPointerId !== null && e.pointerId === drawPointerId && (state.activeStroke || state.activeEraserStroke)) {
+            e.preventDefault();
+            const target = state.activeStroke || state.activeEraserStroke;
+            const samples = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+            let added = false;
+            for (const s of samples) {
+              const { xPct, yPct } = getCanvasNormalizedCoords(s.clientX, s.clientY);
+              const last = target.pts[target.pts.length - 1];
+              if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.05) {
+                target.pts.push({ x: xPct, y: yPct });
+                added = true;
+              }
+            }
+            if (added) renderPreview();
+            return;
+          }
+
+          // 3) Hover cursor feedback for 8-point resize handles
+          if ((state.canvasTool === 'select' || state.canvasTool === 'move') && !state.dragging) {
+            const hit = findHitResizeHandle(e.clientX, e.clientY);
+            if (hit) {
+              el.canvas.style.cursor = cornerToCursor(hit.corner);
             } else {
               el.canvas.style.cursor = state.canvasTool === 'move' ? 'grab' : 'default';
             }
           }
-        });
-        el.canvas.addEventListener('mouseleave', () => updateBrushRing(0, 0, false));
-
-        // Pointer events fallback for Stylus (Wacom / Apple Pencil) & Touch when Pen or Eraser is active
-        let activePointerId = null;
-        el.canvas.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse') return; // mouse already handled by mousedown
-          if (state.canvasTool !== 'pen' && state.canvasTool !== 'eraser') return;
-          e.preventDefault();
-          activePointerId = e.pointerId;
-          try { el.canvas.setPointerCapture(e.pointerId); } catch (_) {}
-          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
-          updateBrushRing(e.clientX, e.clientY, true);
-          if (state.canvasTool === 'pen') {
-            state.activeStroke = { color: state.penColor, width: state.penWidth, pts: [{ x: xPct, y: yPct }] };
-          } else {
-            state.activeEraserStroke = { color: state.cal.paperColor || '#ffffff', width: state.eraserWidth, pts: [{ x: xPct, y: yPct }] };
-          }
-          renderPreview();
         }, { passive: false });
 
-        el.canvas.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'mouse' || e.pointerId !== activePointerId) return;
-          if (!state.activeStroke && !state.activeEraserStroke) return;
-          e.preventDefault();
-          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
-          updateBrushRing(e.clientX, e.clientY, true);
-          const target = state.activeStroke || state.activeEraserStroke;
-          const last = target.pts[target.pts.length - 1];
-          if (Math.hypot(xPct - last.x, yPct - last.y) >= 0.06) {
-            target.pts.push({ x: xPct, y: yPct });
-            renderPreview();
-          }
-        }, { passive: false });
-
-        const endPointerStroke = (e) => {
-          if (e.pointerType === 'mouse' || e.pointerId !== activePointerId) return;
-          activePointerId = null;
-          updateBrushRing(0, 0, false);
-          if (state.activeStroke) {
-            if (state.activeStroke.pts.length >= 1) {
-              pushUndoSnapshot();
-              if (!state.freehandStrokes[state.currentPage]) state.freehandStrokes[state.currentPage] = [];
-              state.freehandStrokes[state.currentPage].push(state.activeStroke);
-              if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
-              state.drawHistory[state.currentPage].push('pen');
-            }
-            state.activeStroke = null;
-            renderPreview();
-          }
-          if (state.activeEraserStroke) {
-            if (state.activeEraserStroke.pts.length >= 1) {
-              pushUndoSnapshot();
-              if (!state.eraserStrokes[state.currentPage]) state.eraserStrokes[state.currentPage] = [];
-              state.eraserStrokes[state.currentPage].push(state.activeEraserStroke);
-              if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
-              state.drawHistory[state.currentPage].push('eraser');
-            }
-            state.activeEraserStroke = null;
-            renderPreview();
-          }
-        };
-        el.canvas.addEventListener('pointerup', endPointerStroke);
-        el.canvas.addEventListener('pointercancel', endPointerStroke);
-
-        // C. Free Corner-Border Resize Dragging for Selected Content (Notes, Strokes, Headers, BG Bubbles, Grid)
-        let activeResize = null;
-        el.canvas.addEventListener('mousedown', (e) => {
-          if (e.button !== 0 || state.showCalibrate) return;
-          if (!state.resizeHandles || !state.resizeHandles.length || !state.lastRenderLayout) return;
-          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
-          const lay = state.lastRenderLayout;
-          const px = (xPct / 100) * lay.W;
-          const py = (yPct / 100) * lay.H;
-          const hit = state.resizeHandles.find(h => Math.abs(px - h.x) <= 9 && Math.abs(py - h.y) <= 9);
-          if (!hit) return;
-
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          pushUndoSnapshot();
-
-          const b = hit.box;
-          const cx = (b.x1 + b.x2) / 2;
-          const cy = (b.y1 + b.y2) / 2;
-          const origDist = Math.max(10, Math.hypot(px - cx, py - cy));
-          const origW = Math.max(12, b.x2 - b.x1);
-          const origH = Math.max(12, b.y2 - b.y1);
-
-          activeResize = {
-            hit,
-            startPx: px,
-            startPy: py,
-            cx, cy,
-            origDist,
-            origW, origH,
-            origBox: { ...b }
-          };
-
-          if (hit.kind === 'note') {
-            const n = (state.textNotes[state.currentPage] || [])[hit.idx];
-            if (n) activeResize.origSize = n.size || 16;
-          } else if (hit.kind === 'stroke') {
-            const st = (state.freehandStrokes[state.currentPage] || [])[hit.idx];
-            if (st) {
-              activeResize.origPts = st.pts.map(p => ({ x: p.x, y: p.y }));
-              activeResize.origWidth = st.width || 2.5;
-              activeResize.cxPct = (cx / lay.W) * 100;
-              activeResize.cyPct = (cy / lay.H) * 100;
-            }
-          } else if (hit.kind === 'header') {
-            const hdrs = getActiveHeaders();
-            const cfg = hdrs[hit.key];
-            if (cfg) activeResize.origScale = cfg.scale || 1;
-          } else if (hit.kind === 'bg') {
-            const bg = state.bgLayers[hit.idx];
-            if (bg) activeResize.origScale = bg.scale || 1;
-          } else if (hit.kind === 'grid') {
-            activeResize.origScaleX = state.cal.contentScaleX || 1;
-            activeResize.origScaleY = state.cal.contentScaleY || 1;
-          }
-        }, true);
-
-        window.addEventListener('mousemove', (e) => {
-          if (!activeResize || !state.lastRenderLayout) return;
-          const { xPct, yPct } = getCanvasNormalizedCoords(e.clientX, e.clientY);
-          const lay = state.lastRenderLayout;
-          const px = (xPct / 100) * lay.W;
-          const py = (yPct / 100) * lay.H;
-          const curDist = Math.max(6, Math.hypot(px - activeResize.cx, py - activeResize.cy));
-          const ratio = Math.max(0.35, Math.min(3.2, curDist / activeResize.origDist));
-          const h = activeResize.hit;
-
-          if (h.kind === 'note') {
-            const n = (state.textNotes[state.currentPage] || [])[h.idx];
-            if (n) {
-              n.size = Math.max(10, Math.min(96, Math.round(activeResize.origSize * ratio)));
-              if (el.inspNoteSize) el.inspNoteSize.value = String(n.size);
-              if (inpSz) inpSz.value = String(n.size);
-              renderPreview();
-            }
-          } else if (h.kind === 'stroke') {
-            const st = (state.freehandStrokes[state.currentPage] || [])[h.idx];
-            if (st && activeResize.origPts) {
-              const cxP = activeResize.cxPct, cyP = activeResize.cyPct;
-              st.pts = activeResize.origPts.map(p => ({
-                x: Math.max(0.5, Math.min(99.5, +(cxP + (p.x - cxP) * ratio).toFixed(3))),
-                y: Math.max(0.5, Math.min(99.5, +(cyP + (p.y - cyP) * ratio).toFixed(3)))
-              }));
-              st.width = Math.max(1.2, Math.min(14, +(activeResize.origWidth * Math.pow(ratio, 0.5)).toFixed(2)));
-              renderPreview();
-            }
-          } else if (h.kind === 'header') {
-            const hdrs = getActiveHeaders();
-            const cfg = hdrs[h.key];
-            if (cfg) {
-              cfg.scale = Math.max(0.5, Math.min(2.6, +(activeResize.origScale * ratio).toFixed(2)));
-              renderPreview();
-            }
-          } else if (h.kind === 'bg') {
-            const bg = state.bgLayers[h.idx];
-            if (bg) {
-              bg.scale = Math.max(0.5, Math.min(2.6, +(activeResize.origScale * ratio).toFixed(2)));
-              renderPreview();
-            }
-          } else if (h.kind === 'grid') {
-            const dxSign = (h.corner === 'ne' || h.corner === 'se') ? 1 : -1;
-            const dySign = (h.corner === 'sw' || h.corner === 'se') ? 1 : -1;
-            const sxRatio = Math.max(0.5, Math.min(2.0, (activeResize.origW + (px - activeResize.startPx) * dxSign) / activeResize.origW));
-            const syRatio = Math.max(0.5, Math.min(2.0, (activeResize.origH + (py - activeResize.startPy) * dySign) / activeResize.origH));
-            state.cal.contentScaleX = Math.max(0.5, Math.min(2.0, +(activeResize.origScaleX * sxRatio).toFixed(3)));
-            state.cal.contentScaleY = Math.max(0.5, Math.min(2.0, +(activeResize.origScaleY * syRatio).toFixed(3)));
-            renderPreview();
-          }
-        });
-
-        window.addEventListener('mouseup', () => {
-          if (activeResize) {
+        const finishPointer = (e) => {
+          if (activeResize && e.pointerId === resizePointerId) {
             activeResize = null;
+            resizePointerId = null;
+            try { el.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
             scheduleAutoSave();
           }
+          if (drawPointerId !== null && e.pointerId === drawPointerId) {
+            drawPointerId = null;
+            try { el.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (state.activeStroke) {
+              if (state.activeStroke.pts.length >= 1) {
+                pushUndoSnapshot();
+                if (!state.freehandStrokes[state.currentPage]) state.freehandStrokes[state.currentPage] = [];
+                state.freehandStrokes[state.currentPage].push(state.activeStroke);
+                if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
+                state.drawHistory[state.currentPage].push('pen');
+              }
+              state.activeStroke = null;
+              renderPreview();
+              scheduleAutoSave();
+            }
+            if (state.activeEraserStroke) {
+              if (state.activeEraserStroke.pts.length >= 1) {
+                pushUndoSnapshot();
+                if (!state.eraserStrokes[state.currentPage]) state.eraserStrokes[state.currentPage] = [];
+                state.eraserStrokes[state.currentPage].push(state.activeEraserStroke);
+                if (!state.drawHistory[state.currentPage]) state.drawHistory[state.currentPage] = [];
+                state.drawHistory[state.currentPage].push('eraser');
+              }
+              state.activeEraserStroke = null;
+              renderPreview();
+              scheduleAutoSave();
+            }
+          }
+        };
+        el.canvas.addEventListener('pointerup', finishPointer);
+        el.canvas.addEventListener('pointercancel', finishPointer);
+        el.canvas.addEventListener('pointerleave', () => {
+          if (drawPointerId === null) updateBrushRing(0, 0, false);
         });
       })();
-
 </script>
   <div id="dataContextMenu" class="hidden" role="menu"></div>
   <div id="canvasBrushCursor" aria-hidden="true"></div>
