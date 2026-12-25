@@ -442,7 +442,7 @@
       #printContainer img { width: 100%; height: auto; page-break-after: always; display: block; }
       #printContainer img:last-child { page-break-after: auto; }
     }
-    /* v2.18.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
+    /* v2.19.0 Coordinated Toolbar Icons, BG Style Bars, Empty Canvas & Context Menu */
     .canvas-tool-btn {
       display: inline-flex;
       align-items: center;
@@ -629,7 +629,7 @@
       display: none !important;
     }
 
-    /* v2.18.0 Live Brush Cursor Ring & Resize Handles */
+    /* v2.19.0 Live Brush Cursor Ring & Resize Handles */
     #canvasBrushCursor {
       position: fixed;
       pointer-events: none;
@@ -662,7 +662,7 @@
           </svg>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-[15px] font-semibold text-[#182416] tracking-tight truncate">毛豆TimeSheet</h1>
-          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.18.0</span>
+          <span id="headerVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold mono bg-[#EFF2D8] text-[#4E5E40] border border-[#81B0B2]">v2.19.0</span>
         </div>
       </div>
 
@@ -1742,7 +1742,7 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.18.0</span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#EFF2D8] border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono" id="welcomeVersionBadge">毛豆TimeSheet v2.19.0</span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f2f2f7] border border-[#D7E0CB] text-[#48484a] text-[10px] font-medium">✨ Made with AI</span>
                 <button id="btnShareAppUrl" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EFF2D8] hover:bg-[#D6EAD4] border border-[#C4D1B1] text-[#4E5E40] text-[10px] font-medium cursor-pointer transition" title="复制当前网站链接分享给朋友">🔗 分享网址</button>
               </div>
@@ -1843,7 +1843,7 @@
         <div class="flex items-center gap-2.5">
           <i data-lucide="book-open" class="w-4 h-4 text-[#4E5E40]"></i>
           <h2 class="text-sm font-bold text-[#2A3522]">毛豆TimeSheet 使用说明书</h2>
-          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.18.0</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white border border-[#81B0B2] text-[#4E5E40] text-[10px] font-semibold mono">v2.19.0</span>
         </div>
         <button id="btnCloseModal" class="p-1 rounded-lg hover:bg-white/70 text-[#4E5E40] cursor-pointer" title="关闭说明书">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1960,7 +1960,7 @@
       const STORAGE_KEY_WORKSPACE = 'animesheet_autosave_workspace_v1';
       const STORAGE_KEY_TABS = 'animesheet_autosave_tabs_v2';
       const STORAGE_KEY_AUTHOR = 'maodousheet_author_profile_v1';
-      const APP_VERSION = 'v2.18.0';
+      const APP_VERSION = 'v2.19.0';
       const DEFAULT_AUTHOR_PROFILE = {
         displayName: '石钟煜_ishi',
         xHandle: 'naoto971001',
@@ -7219,7 +7219,7 @@
         }
         const lockTouch = (tool === 'pen' || tool === 'eraser' || tool === 'move') ? 'none' : '';
         el.canvas.style.touchAction = lockTouch;
-        if (el.canvasWrapper) el.canvasWrapper.style.touchAction = lockTouch;
+        const _cw = document.getElementById('canvasWrapper'); if (_cw) _cw.style.touchAction = lockTouch;
         if (el.canvasViewport) el.canvasViewport.style.touchAction = (tool === 'pen' || tool === 'eraser') ? 'none' : '';
         const penCursorSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232A3522' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23ffffff' d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E") 2 22, crosshair`;
         el.canvas.style.cursor = tool === 'pen' ? penCursorSvg : (tool === 'eraser' ? 'crosshair' : (tool === 'camera' ? 'ns-resize' : (tool === 'text' ? 'text' : (tool === 'move' ? 'grab' : 'default'))));
@@ -9222,10 +9222,9 @@
         }
       })();
 
-      if (window.lucide) window.lucide.createIcons();
-    })();
+
   
-      // ===== v2.18.0 Empty Canvas Buttons & Right-Click Context Menu =====
+      // ===== v2.19.0 Empty Canvas Buttons & Right-Click Context Menu =====
       (function initV216Features() {
         const btnEmptyNew = document.getElementById('btnEmptyNewSheet');
         if (btnEmptyNew) {
@@ -9530,7 +9529,7 @@
       })();
 
 
-      // ===== v2.18.0 Unified Pointer-Event Pen/Tablet Engine, 8-Point Resize Handles & Text Size Sync =====
+      // ===== v2.19.0 Unified Pointer-Event Pen/Tablet Engine, 8-Point Resize Handles & Text Size Sync =====
       (function initV218Features() {
         // A. Text Tool Controls (Font Size Select + Custom Number + Color) synced with Inline Text Box
         const selSz = document.getElementById('textToolSizeSelect');
@@ -9869,6 +9868,9 @@
           if (drawPointerId === null) updateBrushRing(0, 0, false);
         });
       })();
+
+      if (window.lucide) window.lucide.createIcons();
+    })();
 </script>
   <div id="dataContextMenu" class="hidden" role="menu"></div>
   <div id="canvasBrushCursor" aria-hidden="true"></div>
